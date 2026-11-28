@@ -110,3 +110,25 @@ In quel caso imposta:
 PYTONAZZ_MONITOR_LOG=/home/sessionn/Pytonazz2026/monitoring/logs/bot.log
 PYTONAZZ_ALERT_PROFILES=/home/sessionn/Pytonazz2026/monitoring/alert_profiles.json
 ```
+
+## Health check e recuperi automatici
+
+I servizi utente `pytonazz-health.timer` e `pytonazz-alert-monitor.user.service`
+usano il virtualenv del bot. Il timer controlla ogni due minuti processo,
+dashboard e nuovi errori in `logs/bot.log`. Lo stato e' in `logs/health.json`.
+Riavvia un processo assente con cooldown di 15 minuti. Per errori noti del solver
+YouTube attende l'assenza di FFmpeg, esegue una prova audio e, se fallisce, elimina
+solo la cache JavaScript generata e riprova. Riavvia dopo una prova riuscita.
+Le prove del solver sono limitate a una all'ora. Gli errori sconosciuti restano
+visibili nel journal e negli avvisi ntfy configurati in `monitoring/.env`.
+
+```bash
+systemctl --user status pytonazz-health.timer pytonazz-alert-monitor.service
+journalctl --user -u pytonazz-health.service -n 20
+cat logs/health.json
+```
+
+Il monitor non aggiorna automaticamente dipendenze o codice. Per manutenzione
+con arresto intenzionale del bot, fermare prima `pytonazz-health.timer` e
+riattivarlo al termine. Gli esempi dei servizi assumono il repo in
+`~/Pytonazz2026`.

@@ -1,0 +1,9 @@
+[Unit]
+Description=Pytonazz health check and bounded recovery
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Pytonazz2026
+ExecStart=%h/Pytonazz2026/venv/bin/python -m monitoring.health_check
+TimeoutStartSec=150
